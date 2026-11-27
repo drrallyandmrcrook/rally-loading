@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RallyTTT</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* The rare loading screen: a camcorder tape of two redacted EvilCorp
+     incident documents. index.html sends a small share of joins here.
+     Same fixed 1920x1080 stage as index.html, scaled to fit. */
+  html, body {
+    margin: 0; height: 100%; overflow: hidden;
+    background: #000; cursor: none; user-select: none;
+  }
+  #stage {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    margin: -540px 0 0 -960px;
+    overflow: hidden;
+    background: #050505;
+  }
+
+  /* ---- The camera: everything it films sits in #scene ---- */
+  #scene {
+    position: absolute; inset: 0;
+    transform-origin: 960px 540px;
+    filter: blur(0.8px) contrast(1.12) saturate(0.55) sepia(0.18) brightness(0.92);
+  }
+  .layer { position: absolute; display: none; }
+  .layer.on { display: block; }
+
+  /* ---- Paper ---- */
+  .doc {
+    left: 450px; top: 70px; width: 1020px;
+    box-sizing: border-box; padding: 70px 86px 110px;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgba(255,255,255,0.35), transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgba(120,100,60,0.18), transparent 55%),
+      linear-gradient(176deg, #e4dfcf, #d3ccb7);
+    color: #1b1a17;
+    font: 23px/1.62 "Courier Prime", "Courier New", monospace;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.9);
+  }
+  .doc::after {
+    /* a fold line and some handling dirt */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background:
+      linear-gradient(180deg, transparent 49.6%, rgba(0,0,0,0.07) 50%, rgba(255,255,255,0.25) 50.3%, transparent 50.8%),
+      radial-gradient(circle at 88% 6%, rgba(90,60,20,0.16) 0 40px, transparent 41px),
+      radial-gradient(circle at 12% 74%, rgba(60,40,20,0.10) 0 22px, transparent 60px);
+  }
+  .letterhead {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    border-bottom: 3px double #1b1a17; padding-bottom: 14px; margin-bottom: 8px;
+  }
+  .corp { font: 700 40px/1 "Courier Prime", monospace; letter-spacing: 10px; }
+  .corp small { display: block; font-size: 15px; letter-spacing: 4px; margin-top: 8px; font-weight: 400; }
+  .ref { text-align: right; font-size: 17px; line-height: 1.5; }
+  .meta { font-size: 17px; margin: 0 0 30px; display: flex; gap: 40px; }
+  .doc h1 {
+    font: 700 27px/1.3 "Courier Prime", monospace; text-transform: uppercase;
+    text-decoration: underline; margin: 0 0 26px; letter-spacing: 1px;
+  }
+  .doc p { margin: 0 0 20px; }
+  .foot {
+    margin-top: 40px; padding-top: 12px; border-top: 1px solid #1b1a17;
+    font-size: 15px; display: flex; justify-content: space-between;
+  }
+
+  /* Redaction: marker-black bars */
+  .x {
+    display: inline-block; height: 0.98em; vertical-align: -0.14em;
+    background: #0b0b0b; border-radius: 1px;
+  }
+  .xb { height: 1.02em; background: #0b0b0b; margin: 0 0 0.6em; border-radius: 1px; }
+
+  .stamp {
+    position: absolute; font: 54px/1 "Special Elite", monospace; color: #8e1b14;
+    border: 6px solid #8e1b14; padding: 8px 20px 4px; letter-spacing: 6px;
+    opacity: 0.72; mix-blend-mode: multiply; pointer-events: none;
+  }
+
+  /* ---- Evidence photo ---- */
+  #exhibit { left: 0; top: 0; width: 1920px; height: 1080px; background: #000; }
+  #exhibit img {
+    position: absolute; left: 50%; top: 50%;
+    width: 1500px; margin: -660px 0 0 -750px;
+    filter: grayscale(0.4) sepia(0.35) contrast(1.35) brightness(0.8);
+    transform-origin: 54% 82%;
+  }
+  #exhibit .tag {
+    position: absolute; left: 260px; bottom: 210px;
+    background: #e6e0cc; color: #111; padding: 10px 18px;
+    font: 22px/1.35 "Courier Prime", monospace; transform: rotate(-2deg);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.7);
+  }
+
+  /* ---- Title cards (black screen, white text) ---- */
+  #card {
+    position: absolute; inset: 0; display: none;
+    background: #000; color: #e8e8e8; text-align: center;
+    font: 46px/1.45 "VT323", monospace; letter-spacing: 3px;
+    white-space: pre-line;
+    align-items: center; justify-content: center;
+    text-shadow: 2px 0 rgba(255,40,40,0.45), -2px 0 rgba(40,200,255,0.45);
+  }
+  #card.on { display: flex; }
+
+  /* ---- Camcorder overlay ---- */
+  #noise { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; opacity: 0.09; pointer-events: none; }
+  #scan {
+    position: absolute; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 4px);
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse at 50% 48%, transparent 38%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.95) 100%);
+  }
+  #track {
+    position: absolute; left: 0; width: 1920px; height: 70px; top: -100px;
+    pointer-events: none; opacity: 0.65; mix-blend-mode: screen;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.0) 0 13px, rgba(255,255,255,0.5) 13px 15px, transparent 15px 41px, rgba(255,255,255,0.25) 41px 44px),
+      linear-gradient(180deg, transparent, rgba(220,220,220,0.35) 40%, rgba(255,255,255,0.15) 60%, transparent);
+  }
+  #osd {
+    position: absolute; inset: 0; pointer-events: none;
+    color: #f2f2f2; font: 58px/1 "VT323", monospace; letter-spacing: 2px;
+    text-shadow: 3px 3px 0 rgba(0,0,0,0.75), 2px 0 rgba(255,40,40,0.4), -2px 0 rgba(40,200,255,0.4);
+  }
+  #osd div { position: absolute; }
+  #play { left: 90px; top: 70px; }
+  #sp { right: 90px; top: 70px; }
+  #date { left: 90px; bottom: 80px; }
+  #clock { right: 90px; bottom: 80px; }
+  #status {
+    left: 0; right: 0; bottom: 150px; text-align: center;
+    font-size: 34px; opacity: 0.8; white-space: nowrap; overflow: hidden;
+  }
+  #files { right: 90px; top: 132px; font-size: 38px; opacity: 0.85; }
+  .blink { animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { visibility: hidden; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="scene">
+
+    <div class="layer doc" id="doc1">
+      <div class="letterhead">
+        <div class="corp">EVILCORP<small>INTERNAL INVESTIGATIONS DIVISION</small></div>
+        <div class="ref">FILE IR-1126-A<br>COPY 2 OF 3<br>CLASS: <span class="x" style="width:110px"></span></div>
+      </div>
+      <div class="meta"><span>PREPARED BY: <span class="x" style="width:170px"></span></span><span>FORM EC-77/B</span></div>
+      <h1>November 26th Dolphin's Pool Incident</h1>
+      <div class="body"></div>
+      <div class="foot"><span>DO NOT COPY. DO NOT REMOVE FROM SITE B.</span><span>PAGE 1 OF 1</span></div>
+      <div class="stamp" style="right:40px; top:150px; transform:rotate(-9deg)">CONFIDENTIAL</div>
+    </div>
+
+    <div class="layer doc" id="doc2">
+      <div class="letterhead">
+        <div class="corp">EVILCORP<small>INTERNAL INVESTIGATIONS DIVISION</small></div>
+        <div class="ref">FILE IR-1126-B<br>COPY 2 OF 3<br>CLASS: <span class="x" style="width:110px"></span></div>
+      </div>
+      <div class="meta"><span>SITE RECOVERY / FORENSIC SUMMARY</span><span>FORM EC-81</span></div>
+      <div class="body"></div>
+      <div class="foot"><span>ATTACHMENTS: EXHIBITS 1&ndash;<span class="x" style="width:44px"></span></span><span>PAGE 1 OF 1</span></div>
+      <div class="stamp" style="right:90px; top:520px; transform:rotate(9deg)">DO NOT REOPEN</div>
+    </div>
+
+    <div class="layer" id="exhibit">
+      <img src="exhibit.jpg" alt="">
+      <div class="tag">EXHIBIT 7 &mdash; DOLPHIN COMMUNITY POOL, UPPER LEVEL<br>RECOVERED 02:31AM, 11/26. <span class="x" style="width:210px"></span></div>
+    </div>
+  </div>
+
+  <div id="card"></div>
+
+  <canvas id="noise" width="320" height="180"></canvas>
+  <div id="track"></div>
+  <div id="scan"></div>
+  <div id="vignette"></div>
+
+  <div id="osd">
+    <div id="play">PLAY &#9658;</div>
+    <div id="sp">SP</div>
+    <div id="files"></div>
+    <div id="status"></div>
+    <div id="date">NOV.26 2026</div>
+    <div id="clock">AM 2:12:00</div>
+  </div>
+</div>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+
+  function fit() {
+    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    $("stage").style.transform = "scale(" + s + ")";
+  }
+  addEventListener("resize", fit);
+  fit();
+
+  // ---- The documents. "§" is a redaction bar inside a line; a line that is
+  //      only "§§" is a paragraph that has been blacked out entirely. ----
+  var DOC1 = [
+    "On November 25th 2026 at 11:44PM EvilCorp security team members began setting up logistics and security operations at the Dolphin Community Pool in anticipation of operations related to new broad-band peptide/stem cellular research for research and development product #PMK-█████ §",
+    "§§",
+    "§ \"Portable Medkit\" by team members §",
+    "§§", "§§", "§§",
+    "§ occult and satanic iconography spraypainted onto the walls §",
+    "§§", "§§", "§§",
+    "§ security team members were repeatedly resuscitated and kept conscious throughout dismemberment, multiple-perpetrator rape, torture via fire, §",
+    "§§",
+    "§ ante-mortem cannibalization §",
+    "§§", "§§"
+  ];
+  var DOC2 = [
+    "On November 26th 2026 at 2:12AM EvilCorp private security operators and internal investigators arrived at Dolphin Community Pool to secure the operations theater as well as company assets related to development product #PMK-█████ §",
+    "§§", "§§", "§§", "§§", "§§",
+    "§ idiopathic endogenous detonation with viscera ejection pattern suggesting a force at each \"source\" of ~2.68lb TNT equivalent §",
+    "§§", "§§", "§§",
+    "§ non-predictable interaction between discontinuous spatiogeometric migration fields and a §",
+    "§§"
+  ];
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+
+  function fillDoc(el, paras) {
+    var body = el.querySelector(".body");
+    paras.forEach(function (line) {
+      var p = document.createElement("p");
+      if (line === "§§") {
+        // 1-3 lines blacked out, the last one short
+        var n = 1 + Math.floor(Math.random() * 3);
+        for (var i = 0; i < n; i++) {
+          var b = document.createElement("div");
+          b.className = "xb";
+          b.style.width = (i < n - 1 ? rand(92, 100) : rand(25, 85)) + "%";
+          p.appendChild(b);
+        }
+      } else {
+        line.split("§").forEach(function (part, i, all) {
+          part.split(/(\s+)/).forEach(function (w) {
+            if (!w) return;
+            if (/^\s+$/.test(w)) { p.appendChild(document.createTextNode(w)); return; }
+            var s = document.createElement("span");
+            s.className = "w"; s.textContent = w;
+            p.appendChild(s);
+          });
+          if (i < all.length - 1) {
+            var x = document.createElement("span");
+            x.className = "x";
+            x.style.width = Math.round(rand(140, 560)) + "px";
+            p.appendChild(x);
+          }
+        });
+      }
+      body.appendChild(p);
+    });
+  }
+  fillDoc($("doc1"), DOC1);
+  fillDoc($("doc2"), DOC2);
+
+  // ---- The tape: a fixed running order that loops after the intro ----
+  var PHASES = [
+    { card: "EVILCORP INTERNAL INVESTIGATIONS\nRECORD IR-1126\n\nTHE FOLLOWING MATERIAL IS RESTRICTED.\nUNAUTHORIZED VIEWING IS A TERMINABLE OFFENSE.", dur: 6 },
+    { layer: "doc1", dur: 32 },
+    { card: "NEXT DOCUMENT", dur: 2.6 },
+    { layer: "doc2", dur: 24 },
+    { card: "EXHIBIT 7", dur: 1.8 },
+    { layer: "exhibit", dur: 9 },
+    { card: "END OF RECORD IR-1126", dur: 3 }
+  ];
+  var phaseIdx = -1, phaseStart = 0, cur = null;
+
+  function enterPhase(i, now) {
+    phaseIdx = i; phaseStart = now; cur = PHASES[i];
+    ["doc1", "doc2", "exhibit"].forEach(function (id) { $(id).classList.toggle("on", cur.layer === id); });
+    $("card").classList.toggle("on", !!cur.card);
+    if (cur.card) $("card").textContent = cur.card;
+    glitch(0.45);
+  }
+
+  // ---- Camera ----
+  function ease(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+
+  function filmDoc(el, p, t) {
+    // pan from the letterhead down until the page runs off the bottom
+    var h = el.offsetHeight;
+    var endY = -Math.max(0, h - 940);
+    var y = endY * ease(Math.min(1, Math.max(0, (p - 0.12) / 0.8)));
+    var s = 1.04 + 0.05 * p;
+    camera(Math.sin(t * 0.37) * 7 + Math.sin(t * 1.3) * 2,
+           y + Math.sin(t * 0.29) * 6 + Math.sin(t * 1.7) * 1.5,
+           s, -0.8 + Math.sin(t * 0.21) * 0.6);
+  }
+  function filmExhibit(p, t) {
+    var img = $("exhibit").querySelector("img");
+    img.style.transform = "scale(" + (1 + 0.32 * ease(p)) + ")";
+    camera(Math.sin(t * 0.4) * 6, Math.sin(t * 0.31) * 5, 1, Math.sin(t * 0.2) * 0.4);
+  }
+  var jitterX = 0;
+  function camera(x, y, s, r) {
+    $("scene").style.transform =
+      "translate(" + (x + jitterX).toFixed(1) + "px," + y.toFixed(1) + "px) scale(" + s.toFixed(4) + ") rotate(" + r.toFixed(3) + "deg)";
+  }
+
+  // ---- Tape damage ----
+  var glitchUntil = 0, glitchStrength = 0;
+  function glitch(sec, strength) {
+    var now = performance.now() / 1000;
+    glitchUntil = Math.max(glitchUntil, now + sec);
+    glitchStrength = strength || 1;
+    hissBurst(sec);
+  }
+
+  var nc = $("noise"), nctx = nc.getContext("2d"), nimg = nctx.createImageData(320, 180);
+  function drawNoise() {
+    var d = nimg.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var v = Math.random() * 255;
+      d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255;
+    }
+    nctx.putImageData(nimg, 0, 0);
+  }
+
+  var trackY = -100, trackNext = 3;
+
+  // ---- Clock: real seconds from 2:12:00 AM ----
+  var t0 = performance.now() / 1000;
+  function clock(now) {
+    var s = 12 * 60 + Math.floor(now - t0);
+    var m = Math.floor(s / 60) % 60, h = 2 + Math.floor(s / 3600);
+    $("clock").textContent = "AM " + h + ":" + (m < 10 ? "0" : "") + m + ":" + (s % 60 < 10 ? "0" : "") + (s % 60);
+  }
+  // PLAY blinks for the first few seconds like a deck that just started
+  $("play").classList.add("blink");
+  setTimeout(function () { $("play").classList.remove("blink"); }, 4000);
+
+  function frame() {
+    var now = performance.now() / 1000;
+    if (phaseIdx < 0) enterPhase(0, now);
+    else if (now - phaseStart >= cur.dur) enterPhase(phaseIdx + 1 < PHASES.length ? phaseIdx + 1 : 1, now);
+
+    var p = (now - phaseStart) / cur.dur;
+    if (cur.layer === "doc1" || cur.layer === "doc2") {
+      filmDoc($(cur.layer), p, now);
+    } else if (cur.layer === "exhibit") {
+      filmExhibit(p, now);
+    }
+
+    var g = now < glitchUntil;
+    drawNoise();
+    $("noise").style.opacity = g ? 0.35 + 0.25 * glitchStrength : 0.09;
+    jitterX = g ? rand(-40, 40) * glitchStrength : (Math.random() < 0.02 ? rand(-6, 6) : 0);
+    $("scene").style.filter = g
+      ? "blur(1.4px) contrast(1.4) saturate(0.4) brightness(1.1) hue-rotate(" + rand(-20, 20).toFixed(0) + "deg)"
+      : "";
+
+    // the tracking band rolls down the picture now and then
+    if (trackY < -90 && now > trackNext) { trackY = -80; trackNext = now + rand(6, 14); }
+    if (trackY >= -90) { trackY += g ? 60 : 14; if (trackY > 1100) trackY = -100; }
+    if (g && trackY < -90) trackY = rand(0, 900);
+    $("track").style.top = trackY + "px";
+
+    // a random hard glitch every so often
+    if (!g && Math.random() < 0.0012) glitch(rand(0.08, 0.3), 0.6);
+
+    clock(now);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  // ---- Sound: tape hiss and a low drone at the player's music volume ----
+  var actx = null, master = null, hissGain = null;
+  function startAudio(vol) {
+    try {
+      if (!actx) {
+        var AC = window.AudioContext || window.webkitAudioContext;
+        actx = new AC();
+        master = actx.createGain(); master.gain.value = 0; master.connect(actx.destination);
+
+        var buf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate), d = buf.getChannelData(0), last = 0;
+        for (var i = 0; i < d.length; i++) { last = (last + 0.04 * (Math.random() * 2 - 1)) / 1.04; d[i] = last * 3.5; }
+        var hiss = actx.createBufferSource(); hiss.buffer = buf; hiss.loop = true;
+        var bp = actx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = 0.4;
+        hissGain = actx.createGain(); hissGain.gain.value = 0.25;
+        hiss.connect(bp); bp.connect(hissGain); hissGain.connect(master); hiss.start();
+
+        var lp = actx.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 240;
+        var droneGain = actx.createGain(); droneGain.gain.value = 0.22;
+        [[55, "sine"], [55.6, "sine"], [82.4, "triangle"], [110.3, "sine"]].forEach(function (o) {
+          var osc = actx.createOscillator(); osc.type = o[1]; osc.frequency.value = o[0];
+          osc.connect(lp); osc.start();
+        });
+        // slow swell on the drone
+        var lfo = actx.createOscillator(), lfoGain = actx.createGain();
+        lfo.frequency.value = 0.07; lfoGain.gain.value = 0.12;
+        lfo.connect(lfoGain); lfoGain.connect(droneGain.gain); lfo.start();
+        lp.connect(droneGain); droneGain.connect(master);
+      }
+      if (actx.resume) actx.resume();
+      master.gain.setTargetAtTime(Math.max(0, Math.min(1, vol)) * 0.7, actx.currentTime, 0.8);
+    } catch (e) {}
+  }
+  function hissBurst(sec) {
+    if (!hissGain) return;
+    var t = actx.currentTime;
+    hissGain.gain.cancelScheduledValues(t);
+    hissGain.gain.setValueAtTime(0.9, t);
+    hissGain.gain.setTargetAtTime(0.25, t + sec, 0.05);
+  }
+  // Wait for GameDetails so a player with music muted never hears it; start
+  // anyway after a while for browsers (the game calls it within a second or two).
+  var audioFallback = setTimeout(function () { startAudio(0.5); }, 5000);
+
+  // ---- Hooks called by Garry's Mod (lua/menu/loading.lua) ----
+  function GameDetails(servername, serverurl, mapname, maxplayers, steamid, gamemode, volume, language, gamemodeNice) {
+    clearTimeout(audioFallback);
+    startAudio(typeof volume === "number" ? volume : 0.5);
+  }
+  function SetStatusChanged(status) { $("status").textContent = status.toUpperCase(); }
+  var filesTotal = 0, filesNeeded = 0;
+  function showFiles() { if (filesTotal) $("files").textContent = "REC " + (filesTotal - filesNeeded) + "/" + filesTotal; }
+  function SetFilesTotal(n) { filesTotal = n; showFiles(); }
+  function SetFilesNeeded(n) { filesNeeded = n; showFiles(); }
+  function DownloadingFile(name) {
+    if (filesNeeded > 0) filesNeeded--;
+    $("status").textContent = name.toUpperCase();
+    showFiles();
+  }
+</script>
+</body>
+</html>

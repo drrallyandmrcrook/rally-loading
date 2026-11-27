@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <title>RallyTTT</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Now and then a join gets the incident tape instead (incident.html).
+  // ?incident=1 forces it, ?incident=0 rules it out.
+  (function () {
+    var f = /[?&]incident=([01])/.exec(location.search);
+    if (f ? f[1] === "1" : Math.random() < 1 / 25) location.replace("incident.html" + location.search);
+  })();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Oswald:wght@500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
