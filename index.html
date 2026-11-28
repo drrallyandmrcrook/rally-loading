@@ -34,13 +34,13 @@
 
   /* Backdrop: the intercepted video, blown up, blurred and crushed. */
   #backdrop {
-    position: absolute; inset: -60px;
+    position: absolute; top: -60px; right: -60px; bottom: -60px; left: -60px;
     width: calc(100% + 120px); height: calc(100% + 120px);
     object-fit: cover;
     filter: blur(14px) grayscale(0.6) brightness(0.28) contrast(1.4) sepia(0.35);
   }
   #grime {
-    position: absolute; inset: 0;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     background:
       radial-gradient(ellipse at 50% 45%, transparent 30%, rgba(0,0,0,0.85) 100%),
       repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 1px, transparent 1px 3px),
@@ -48,7 +48,7 @@
     pointer-events: none;
   }
   #scanlines {
-    position: absolute; inset: 0; z-index: 50; pointer-events: none;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 50; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0,0,0,0.16) 0 2px, transparent 2px 4px);
     mix-blend-mode: multiply;
   }
@@ -65,7 +65,7 @@
       6px 8px 24px rgba(0,0,0,0.85);
   }
   .panel::before {   /* bolted-on corner plates */
-    content: ""; position: absolute; inset: -6px; pointer-events: none;
+    content: ""; position: absolute; top: -6px; right: -6px; bottom: -6px; left: -6px; pointer-events: none;
     background:
       linear-gradient(#55584f, #55584f) top left / 14px 3px no-repeat,
       linear-gradient(#55584f, #55584f) top left / 3px 14px no-repeat,
@@ -162,7 +162,7 @@
   }
   @keyframes roll { to { top: 140px; } }
   #coms .face::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background:
       repeating-linear-gradient(0deg, rgba(0,0,0,0.45) 0 1px, transparent 1px 3px),
       radial-gradient(ellipse at center, transparent 45%, rgba(0,0,0,0.8) 100%);
@@ -265,7 +265,7 @@
     filter: contrast(1.15) saturate(0.75) brightness(0.92);
   }
   #feed .screen::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background:
       repeating-linear-gradient(0deg, rgba(0,0,0,0.3) 0 2px, transparent 2px 4px),
       radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.7) 100%);

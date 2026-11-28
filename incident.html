@@ -25,7 +25,7 @@
 
   /* ---- The camera: everything it films sits in #scene ---- */
   #scene {
-    position: absolute; inset: 0;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0;
     transform-origin: 960px 540px;
     filter: blur(0.8px) contrast(1.12) saturate(0.55) sepia(0.18) brightness(0.92);
   }
@@ -46,7 +46,7 @@
   }
   .doc::after {
     /* a fold line and some handling dirt */
-    content: ""; position: absolute; inset: 0; pointer-events: none;
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background:
       linear-gradient(180deg, transparent 49.6%, rgba(0,0,0,0.07) 50%, rgba(255,255,255,0.25) 50.3%, transparent 50.8%),
       radial-gradient(circle at 88% 6%, rgba(90,60,20,0.16) 0 40px, transparent 41px),
@@ -100,7 +100,7 @@
 
   /* ---- Title cards (black screen, white text) ---- */
   #card {
-    position: absolute; inset: 0; display: none;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: none;
     background: #000; color: #e8e8e8; text-align: center;
     font: 46px/1.45 "VT323", monospace; letter-spacing: 3px;
     white-space: pre-line;
@@ -110,13 +110,13 @@
   #card.on { display: flex; }
 
   /* ---- Camcorder overlay ---- */
-  #noise { position: absolute; inset: 0; width: 1920px; height: 1080px; image-rendering: pixelated; opacity: 0.09; pointer-events: none; }
+  #noise { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 1920px; height: 1080px; image-rendering: pixelated; opacity: 0.09; pointer-events: none; }
   #scan {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background: repeating-linear-gradient(0deg, rgba(0,0,0,0.28) 0 2px, transparent 2px 4px);
   }
   #vignette {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     background: radial-gradient(ellipse at 50% 48%, transparent 38%, rgba(0,0,0,0.55) 72%, rgba(0,0,0,0.95) 100%);
   }
   #track {
@@ -127,7 +127,7 @@
       linear-gradient(180deg, transparent, rgba(220,220,220,0.35) 40%, rgba(255,255,255,0.15) 60%, transparent);
   }
   #osd {
-    position: absolute; inset: 0; pointer-events: none;
+    position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
     color: #f2f2f2; font: 58px/1 "VT323", monospace; letter-spacing: 2px;
     text-shadow: 3px 3px 0 rgba(0,0,0,0.75), 2px 0 rgba(255,40,40,0.4), -2px 0 rgba(40,200,255,0.4);
   }
