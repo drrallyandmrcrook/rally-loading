@@ -190,7 +190,7 @@
     <div id="sp">SP</div>
     <div id="files"></div>
     <div id="status"></div>
-    <div id="date">NOV.26 2026</div>
+    <div id="date">NOV.29 2026</div>
     <div id="clock">AM 2:12:00</div>
   </div>
 </div>
@@ -198,12 +198,20 @@
 <script>
   var $ = function (id) { return document.getElementById(id); };
 
+  // Garry's Mod can open the page before its panel has its final size and
+  // does not always send a resize event afterwards, so the size is checked
+  // every frame rather than only on resize.
+  var fitW = 0, fitH = 0;
   function fit() {
-    var s = Math.min(innerWidth / 1920, innerHeight / 1080);
+    if (innerWidth === fitW && innerHeight === fitH) return;
+    fitW = innerWidth; fitH = innerHeight;
+    if (!fitW || !fitH) return;
+    var s = Math.min(fitW / 1920, fitH / 1080);
     $("stage").style.transform = "scale(" + s + ")";
   }
   addEventListener("resize", fit);
-  fit();
+  (function fitLoop() { fit(); requestAnimationFrame(fitLoop); })();
+  setInterval(fit, 250);
 
   // ---- The documents. "§" is a redaction bar inside a line; a line that is
   //      only "§§" is a paragraph that has been blacked out entirely. ----
@@ -223,6 +231,7 @@
     "On November 26th 2026 at 2:12AM EvilCorp private security operators and internal investigators arrived at Dolphin Community Pool to secure the operations theater as well as company assets related to development product #PMK-█████ §",
     "§§", "§§", "§§", "§§", "§§",
     "§ idiopathic endogenous detonation with viscera ejection pattern suggesting a force at each \"source\" of ~2.68lb TNT equivalent §",
+	"§ confirmed death of all operators §", 
     "§§", "§§", "§§",
     "§ non-predictable interaction between discontinuous spatiogeometric migration fields and a §",
     "§§"
